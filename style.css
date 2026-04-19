@@ -1,0 +1,264 @@
+/* ── RESET ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── BODY ── */
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(145deg, #ddeeff 0%, #e6f7f0 100%);
+  min-height: 100vh;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e0e8f0;
+  padding: 12px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: bold;
+  color: #3b82f6;
+}
+
+.brand .crown {
+  color: #f59e0b;
+  margin-left: 4px;
+}
+
+.nav-right {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* ── HERO ── */
+.hero {
+  text-align: center;
+  padding: 32px 20px 16px;
+}
+
+.hero h1 {
+  font-size: 28px;
+  font-weight: normal;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.hero h1 .blue {
+  color: #3b82f6;
+  font-weight: bold;
+}
+
+.hero p {
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
+
+/* ── NUMBER INPUT ── */
+#nInput {
+  display: block;
+  width: 320px;
+  margin: 0 auto 16px auto;
+  padding: 12px 22px;
+  border: 1.5px solid #dde6f0;
+  border-radius: 50px;
+  font-size: 16px;
+  color: #334155;
+  background: #ffffff;
+  outline: none;
+  box-shadow: 0 2px 10px rgba(59,130,246,0.08);
+  transition: border-color 0.2s;
+}
+
+#nInput:focus {
+  border-color: #3b82f6;
+}
+
+/* ── SOLVE BUTTON ── */
+#solveBtn {
+  display: block;
+  margin: 0 auto 20px auto;
+  padding: 12px 34px;
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+#solveBtn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+#solveBtn:active {
+  transform: scale(0.97);
+}
+
+#solveBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── SPEED CARD ── */
+.speed-card {
+  display: inline-block;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px 26px;
+  width: 320px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  margin-bottom: 24px;
+}
+
+.speed-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #f59e0b;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.speed-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.speed-row span {
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.speed-row input[type="range"] {
+  flex: 1;
+  accent-color: #3b82f6;
+  cursor: pointer;
+}
+
+.speed-pct {
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* ── RESULT BANNER ── */
+#resultBar {
+  display: none;
+  max-width: 520px;
+  margin: 0 auto 20px auto;
+  padding: 11px 24px;
+  background: linear-gradient(90deg, #d1fae5, #dbeafe);
+  border: 1px solid #a7f3d0;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+#resultBar b {
+  color: #3b82f6;
+}
+
+/* ── STATUS ── */
+#statusMsg {
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+  min-height: 22px;
+  margin-bottom: 10px;
+}
+
+/* ── SOLUTIONS GRID ── */
+#solutionsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 24px 48px 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ── SOLUTION CARD ── */
+.sol-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 13px;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.09);
+  animation: fadeUp 0.3s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CARD HEADER ── */
+.sol-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+}
+
+.sol-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #f59e0b;
+}
+
+.valid-badge {
+  background: #dcfce7;
+  color: #16a34a;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+/* ── CHESS BOARD ── */
+.board-grid {
+  display: grid;
+  border: 2px solid #bfcfe8;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* light blue squares */
+.cell-light {
+  background: #dbeafe;
+}
+
+/* cream / light yellow squares */
+.cell-dark {
+  background: #fef9c3;
+}
+
+/* queen svg wrapper */
+.queen-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
