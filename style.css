@@ -97,6 +97,27 @@ body {
   box-shadow: 0 4px 14px rgba(59,130,246,0.35);
   transition: opacity 0.2s, transform 0.1s;
 }
+#stopBtn {
+  display: block;
+  margin: 0 auto 20px auto;
+  padding: 12px 34px;
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(239,68,68,0.35);
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+#stopBtn:hover  { opacity: 0.9; transform: translateY(-1px); }
+#stopBtn:active { transform: scale(0.97); }
+#stopBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 
 #solveBtn:hover {
   opacity: 0.9;

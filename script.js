@@ -1,6 +1,7 @@
 /* ── globals ── */
 var solving  = false;
 var solCount = 0;
+let stopFlag = false;
 
 /* ── speed slider ── */
 function onSpeed() {
@@ -56,12 +57,13 @@ function cellSz(n) {
 }
 
 /* ── build SVG queen using DOM (works in all browsers) ── */
+/* ── build SVG queen matching crown style ── */
 function makeQueenSVG(sz, color) {
   var ns  = 'http://www.w3.org/2000/svg';
   var svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('width', sz);
-  svg.setAttribute('height', sz);
-  svg.setAttribute('viewBox', '0 0 32 32');
+  svg.setAttribute('width',   sz);
+  svg.setAttribute('height',  sz);
+  svg.setAttribute('viewBox', '0 0 100 100');
 
   function el(tag, attrs) {
     var e = document.createElementNS(ns, tag);
@@ -69,11 +71,54 @@ function makeQueenSVG(sz, color) {
     return e;
   }
 
-  svg.appendChild(el('circle',  { cx:'16', cy:'6',  r:'3.2', fill: color }));
-  svg.appendChild(el('circle',  { cx:'4',  cy:'13', r:'2.6', fill: color }));
-  svg.appendChild(el('circle',  { cx:'28', cy:'13', r:'2.6', fill: color }));
-  svg.appendChild(el('polygon', { points:'4,13 8,26 16,20 24,26 28,13 16,9', fill: color }));
-  svg.appendChild(el('rect',    { x:'7', y:'26', width:'18', height:'3.5', rx:'1.75', fill: color }));
+  var s = color;  /* stroke color */
+  var sw = '6';   /* stroke width */
+  var lj = 'round';
+  var lc = 'round';
+  var f  = 'none';
+
+  /* ── 5 top balls ── */
+  svg.appendChild(el('circle', { cx:'15', cy:'28', r:'5', fill:s }));
+  svg.appendChild(el('circle', { cx:'32', cy:'16', r:'5', fill:s }));
+  svg.appendChild(el('circle', { cx:'50', cy:'12', r:'5', fill:s }));
+  svg.appendChild(el('circle', { cx:'68', cy:'16', r:'5', fill:s }));
+  svg.appendChild(el('circle', { cx:'85', cy:'28', r:'5', fill:s }));
+
+  /* ── crown body outline ── */
+  svg.appendChild(el('path', {
+    d: 'M15 28 L25 65 L75 65 L85 28 L68 45 L50 20 L32 45 Z',
+    fill: f,
+    stroke: s,
+    'stroke-width': sw,
+    'stroke-linejoin': lj,
+    'stroke-linecap': lc
+  }));
+
+  /* ── crown body fill (solid inside) ── */
+  svg.appendChild(el('path', {
+    d: 'M15 28 L25 65 L75 65 L85 28 L68 45 L50 20 L32 45 Z',
+    fill: s,
+    opacity: '1',
+    stroke: 'none'
+  }));
+
+  /* ── base rectangle ── */
+  svg.appendChild(el('rect', {
+    x: '22', y: '65', width: '56', height: '10', rx: '3',
+    fill: s
+  }));
+
+  /* ── base bottom bar ── */
+  svg.appendChild(el('rect', {
+    x: '22', y: '77', width: '56', height: '7', rx: '3',
+    fill: s
+  }));
+
+  /* ── horizontal lines on crown body (decorative stripes) ── */
+  svg.appendChild(el('line', {
+    x1:'26', y1:'52', x2:'74', y2:'52',
+    stroke:'white', 'stroke-width':'3', 'stroke-linecap': lc, opacity:'0.5'
+  }));
 
   return svg;
 }
@@ -133,6 +178,7 @@ function renderCard(sol, idx, n) {
 
 /* ── recursive backtracking ── */
 async function solve(row, board, n) {
+   if (stopFlag) return;
   if (row === n) {
     var sol = board.slice(0);          /* copy */
     if (isValid(sol)) {
@@ -153,38 +199,129 @@ async function solve(row, board, n) {
   }
 
   for (var col = 0; col < n; col++) {
+    if (stopFlag) return;
+
+    updateLiveCell(row, col, 'placing', n);
+    await sleep(Math.max(4, Math.floor(getDelay() / 6)));
+
     if (isSafe(board, row, col)) {
       board[row] = col;
+
+      updateLiveCell(row, col, 'queen', n);
       await sleep(Math.max(4, Math.floor(getDelay() / 6)));
+
       await solve(row + 1, board, n);
+
+      updateLiveCell(row, col, 'empty', n);
       board[row] = -1;
+
+    } else {
+      updateLiveCell(row, col, 'empty', n);
     }
   }
 }
+/* ── build the live board once ── */
+function buildLiveBoard(n) {
+  var wrap = document.getElementById('liveBoard');
+  wrap.innerHTML = '';
+
+  var sz   = cellSz(n);
+  var grid = document.createElement('div');
+  grid.style.display             = 'grid';
+  grid.style.gridTemplateColumns = 'repeat(' + n + ', ' + sz + 'px)';
+  grid.style.border              = '2px solid #bfcfe8';
+  grid.style.borderRadius        = '7px';
+  grid.style.overflow            = 'hidden';
+
+  for (var r = 0; r < n; r++) {
+    for (var c = 0; c < n; c++) {
+      var cell      = document.createElement('div');
+      cell.id        = 'lc-' + r + '-' + c;
+      cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'cell-light' : 'cell-dark');
+      cell.style.width      = sz + 'px';
+      cell.style.height     = sz + 'px';
+      cell.style.transition = 'background 0.15s';
+      grid.appendChild(cell);
+    }
+  }
+
+  wrap.appendChild(grid);
+  document.getElementById('liveBoardWrap').style.display = 'block';
+}
+/* ── update one cell on the live board ── */
+function updateLiveCell(row, col, state, n) {
+  var cell = document.getElementById('lc-' + row + '-' + col);
+  if (!cell) return;
+
+  var sz    = cellSz(n);
+  cell.innerHTML = '';
+
+  if (state === 'placing') {
+    cell.style.background = '#fde68a';
+
+  } else if (state === 'queen') {
+    cell.style.background = '';
+    var wrap  = document.createElement('div');
+    wrap.className = 'queen-wrap';
+    wrap.appendChild(makeQueenSVG(Math.round(sz * 0.76), '#7c3aed'));
+    cell.appendChild(wrap);
+
+  } else {
+    cell.style.background = '';
+  }
+}
+/* ── stop solving ── */
+function stopSolve() {
+  stopFlag = true;
+  solving  = false;
+  document.getElementById('solveBtn').disabled      = false;
+  document.getElementById('stopBtn').disabled       = true;
+  document.getElementById('liveBoardWrap').style.display = 'none';
+  document.getElementById('statusMsg').textContent  =
+    'Stopped. ' + solCount + ' solution(s) found so far.';
+}
 
 /* ── entry point (called by button) ── */
+/* ── entry point ── */
 async function startSolve() {
   if (solving) return;
 
   var n = parseInt(document.getElementById('nInput').value) || 5;
-  if (n < 1)  { n = 1;  }
+  if (n < 1)  { n = 1; }
   if (n > 10) { n = 10; document.getElementById('nInput').value = 10; }
 
+  if (n === 2 || n === 3) {
+    document.getElementById('statusMsg').textContent =
+      n + '×' + n + ' has no solutions — try N=4 or above.';
+    return;
+  }
+
   solving  = true;
+  stopFlag = false;
   solCount = 0;
 
-  document.getElementById('solutionsGrid').innerHTML = '';
-  document.getElementById('resultBar').style.display = 'none';
-  document.getElementById('statusMsg').textContent   = 'Solving...';
-  document.getElementById('solveBtn').disabled       = true;
+  document.getElementById('solutionsGrid').innerHTML  = '';
+  document.getElementById('resultBar').style.display  = 'none';
+  document.getElementById('statusMsg').textContent    = 'Solving...';
+  document.getElementById('solveBtn').disabled        = true;
+  document.getElementById('stopBtn').disabled         = false;
+
+  buildLiveBoard(n);
 
   var board = [];
   for (var i = 0; i < n; i++) board.push(-1);
 
-  await solve(0, board, n);
-
-  solving = false;
-  document.getElementById('solveBtn').disabled     = false;
-  document.getElementById('statusMsg').textContent =
-    (solCount === 0) ? 'No solutions exist for ' + n + '×' + n + ' board.' : '';
+  try {
+    await solve(0, board, n);
+  } catch(e) {
+    console.error(e);
+  } finally {
+    solving  = false;
+    stopFlag = false;
+    document.getElementById('solveBtn').disabled        = false;
+    document.getElementById('stopBtn').disabled         = true;
+    document.getElementById('liveBoardWrap').style.display = 'none';
+    document.getElementById('statusMsg').textContent    =
+      solCount === 0 ? 'No solutions exist for ' + n + '×' + n + ' board.' : '';
+  }
 }
